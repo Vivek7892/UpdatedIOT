@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../models/app_store.dart';
+import '../widgets/horizontal_speed_dial.dart';
 
 class UserPermissionsScreen extends StatefulWidget {
   const UserPermissionsScreen({super.key});
@@ -166,16 +167,8 @@ class _UserPermissionsScreenState extends State<UserPermissionsScreen> {
               left: 16, right: 16, bottom: 14,
               child: Row(children: [
                 _navBtn(Icons.home, AppColors.primaryDark, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false)),
-                const SizedBox(width: 10),
-                _navBtn(Icons.nightlight_round, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.grid_view_rounded, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.view_in_ar, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.people_outline, AppColors.primaryDark, () {}),
                 const Spacer(),
-                _navBtn(Icons.close, AppColors.red, () => Navigator.pop(context)),
+                HorizontalSpeedDial(actions: buildStandardQuickActions(context)),
               ]),
             ),
           ],

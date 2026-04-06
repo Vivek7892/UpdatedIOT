@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'controllers/app_flow_controller.dart';
+import 'screens/app_flow_gate.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
@@ -14,11 +17,18 @@ import 'screens/manage_scene_screen.dart';
 import 'screens/users_screen.dart';
 import 'screens/user_permissions_screen.dart';
 import 'screens/my_account_screen.dart';
+import 'screens/setup_wizard_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const IoTApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AppFlowController(),
+      child: const IoTApp(),
+    ),
+  );
 }
 
 class IoTApp extends StatelessWidget {
@@ -42,14 +52,16 @@ class IoTApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const OnboardingScreen(),
+      home: const AppFlowGate(),
       routes: {
+        '/splash': (_) => const SplashScreen(),
         '/onboarding': (_) => const OnboardingScreen(),
         '/login': (_) => const LoginScreen(),
         '/signup': (_) => const SignupScreen(),
         '/forgot': (_) => const ForgotPasswordScreen(),
         '/check-email': (_) => const CheckEmailScreen(),
         '/create-password': (_) => const CreateNewPasswordScreen(),
+        '/setup-wizard': (_) => const SetupWizardScreen(),
         '/home': (_) => const HomeScreen(),
         '/my-channels': (_) => const MyChannelsScreen(),
         '/channel-home': (_) => const ChannelHomeScreen(),

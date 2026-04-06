@@ -81,35 +81,12 @@ class AppStore {
   static final AppStore instance = AppStore._();
 
   // Channels
-  final ValueNotifier<List<ChannelItem>> channels = ValueNotifier([
-    ChannelItem(
-      name: 'Migro_CH1',
-      room: 'Living Room',
-      isOn: true,
-      devices: [
-        DeviceItem(name: 'Light Bulb', channelName: 'Migro_CH1', plug: 'Plug 1', icon: Icons.lightbulb_outline, isOn: true),
-        DeviceItem(name: 'Fan',        channelName: 'Migro_CH1', plug: 'Plug 2', icon: Icons.air,              isOn: false),
-        DeviceItem(name: 'Desktop',    channelName: 'Migro_CH1', plug: 'Plug 3', icon: Icons.desktop_windows,  isOn: false),
-        DeviceItem(name: 'TV',         channelName: 'Migro_CH1', plug: 'Plug 4', icon: Icons.tv,               isOn: false),
-      ],
-    ),
-    ChannelItem(name: 'CH 2', room: 'Bed Room',   isOn: true,  devices: [DeviceItem(name: 'Tubelight', channelName: 'CH 2', plug: 'Plug 1', icon: Icons.lightbulb_outline)]),
-    ChannelItem(name: 'CH 3', room: 'Bath Room',  isOn: false, devices: [DeviceItem(name: 'Geyser',    channelName: 'CH 3', plug: 'Plug 1', icon: Icons.hot_tub)]),
-    ChannelItem(name: 'CH 4', room: 'Kitchen',    isOn: true,  devices: [
-      DeviceItem(name: 'Microwave', channelName: 'CH 4', plug: 'Plug 1', icon: Icons.microwave),
-      DeviceItem(name: 'Grinder',   channelName: 'CH 4', plug: 'Plug 2', icon: Icons.blender),
-    ]),
-  ]);
+  final ValueNotifier<List<ChannelItem>> channels = ValueNotifier([]);
 
   List<DeviceItem> get allDevices => channels.value.expand((c) => c.devices).toList();
 
   // Scenes
-  final ValueNotifier<List<SceneItem>> scenes = ValueNotifier([
-    SceneItem(name: 'Party',   deviceCount: 4,  isOn: true),
-    SceneItem(name: 'Outdoor', deviceCount: 12, isOn: false),
-    SceneItem(name: 'Night',   deviceCount: 3,  isOn: false),
-    SceneItem(name: 'Rainy',   deviceCount: 6,  isOn: true),
-  ]);
+  final ValueNotifier<List<SceneItem>> scenes = ValueNotifier([]);
 
   // Members
   final List<MemberItem> members = const [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../models/app_store.dart';
+import '../widgets/horizontal_speed_dial.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final quickActions = buildStandardQuickActions(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -30,15 +33,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // ── Top bar
-                        Row(children: [
-                          const Spacer(),
-                          const Text('Home',
+                        const Row(children: [
+                          Spacer(),
+                          Text('Home',
                               style: TextStyle(
                                   color: AppColors.primaryMid,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700)),
-                          const Spacer(),
-                          const Icon(Icons.notifications_none,
+                          Spacer(),
+                          Icon(Icons.notifications_none,
                               color: AppColors.primaryMid, size: 26),
                         ]),
                         const SizedBox(height: 16),
@@ -195,28 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 // ── Bottom nav
                 Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 14,
-                  child: Row(children: [
-                    _navBtn(Icons.nightlight_round, AppColors.primaryDark,
-                        () => Navigator.pushNamed(context, '/my-scenes')),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.grid_view_rounded, AppColors.primaryDark,
-                        () => Navigator.pushNamed(context, '/my-channels')),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.power_outlined, AppColors.primaryDark,
-                        () => Navigator.pushNamed(context, '/my-devices')),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.people_outline, AppColors.primaryDark,
-                        () => Navigator.pushNamed(context, '/users')),
-                    const Spacer(),
-                    _navBtn(
-                        Icons.close,
-                        AppColors.red,
-                        () =>
-                            Navigator.pushReplacementNamed(context, '/login')),
-                  ]),
+                  right: AppFabMetrics.dockInset,
+                  bottom: AppFabMetrics.dockBottom,
+                  child: HorizontalSpeedDial(actions: quickActions),
                 ),
               ],
             );
@@ -329,8 +313,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         final di = _store.channels.value[ci].devices.indexWhere(
                             (d) =>
                                 d.name == device.name && d.plug == device.plug);
-                        if (di != -1)
+                        if (di != -1) {
                           _store.toggleDevice(device.channelName, di);
+                        }
                       }
                       setState(() {});
                     },
@@ -413,16 +398,5 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       const SizedBox(height: 8),
     ]);
-  }
-
-  Widget _navBtn(IconData icon, Color color, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          child: Icon(icon, color: Colors.white, size: 22)),
-    );
   }
 }

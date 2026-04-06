@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
+import '../widgets/horizontal_speed_dial.dart';
 
 class AddChannelWifiScreen extends StatefulWidget {
   const AddChannelWifiScreen({super.key});
@@ -20,8 +21,6 @@ class _AddChannelWifiScreenState extends State<AddChannelWifiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final channelName = ModalRoute.of(context)?.settings.arguments as String? ?? 'Migro_CH1';
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -112,16 +111,8 @@ class _AddChannelWifiScreenState extends State<AddChannelWifiScreen> {
               left: 16, right: 16, bottom: 14,
               child: Row(children: [
                 _navBtn(Icons.home, AppColors.primaryDark, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false)),
-                const SizedBox(width: 10),
-                _navBtn(Icons.nightlight_round, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.grid_view_rounded, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.view_in_ar, AppColors.primaryDark, () {}),
-                const SizedBox(width: 10),
-                _navBtn(Icons.people_outline, AppColors.primaryDark, () {}),
                 const Spacer(),
-                _navBtn(Icons.close, AppColors.red, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false)),
+                HorizontalSpeedDial(actions: buildStandardQuickActions(context)),
               ]),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../models/app_store.dart';
+import '../widgets/horizontal_speed_dial.dart';
 
 class MyScenesScreen extends StatefulWidget {
   const MyScenesScreen({super.key});
@@ -146,16 +147,8 @@ class _MyScenesScreenState extends State<MyScenesScreen> {
                   left: 16, right: 16, bottom: 14,
                   child: Row(children: [
                     _navBtn(Icons.home, AppColors.primaryDark, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false)),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.nightlight_round, AppColors.primaryDark, () {}),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.grid_view_rounded, AppColors.primaryDark, () => Navigator.pushNamed(context, '/my-channels')),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.power_outlined, AppColors.primaryDark, () => Navigator.pushNamed(context, '/my-devices')),
-                    const SizedBox(width: 10),
-                    _navBtn(Icons.people_outline, AppColors.primaryDark, () => Navigator.pushNamed(context, '/users')),
                     const Spacer(),
-                    _navBtn(Icons.close, AppColors.red, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false)),
+                    HorizontalSpeedDial(actions: buildStandardQuickActions(context)),
                   ]),
                 ),
               ],

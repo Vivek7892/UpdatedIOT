@@ -67,6 +67,14 @@ class AppTextStyles {
   );
 }
 
+class AppFabMetrics {
+  static const double mainButtonSize = 46;
+  static const double actionButtonSize = 46;
+  static const double actionSpacing = 10;
+  static const double dockInset = 16;
+  static const double dockBottom = 14;
+}
+
 // Reusable gradient button
 class GradientButton extends StatelessWidget {
   final String text;

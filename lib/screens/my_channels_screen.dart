@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import '../models/app_store.dart';
+import '../widgets/horizontal_speed_dial.dart';
 
 class MyChannelsScreen extends StatelessWidget {
   const MyChannelsScreen({super.key});
@@ -73,14 +74,8 @@ class MyChannelsScreen extends StatelessWidget {
                 left: 16, right: 16, bottom: 14,
                 child: Row(children: [
                   _nb(Icons.home, AppColors.primaryDark, () => Navigator.pushNamedAndRemoveUntil(context, '/home', (r) => false)),
-                  const SizedBox(width: 10),
-                  _nb(Icons.nightlight_round, AppColors.primaryDark, () => Navigator.pushNamed(context, '/my-scenes')),
-                  const SizedBox(width: 10),
-                  _nb(Icons.power_outlined, AppColors.primaryDark, () => Navigator.pushNamed(context, '/my-devices')),
-                  const SizedBox(width: 10),
-                  _nb(Icons.people_outline, AppColors.primaryDark, () => Navigator.pushNamed(context, '/users')),
                   const Spacer(),
-                  _nb(Icons.close, AppColors.red, () => Navigator.pushReplacementNamed(context, '/login')),
+                  HorizontalSpeedDial(actions: buildStandardQuickActions(context)),
                 ]),
               ),
             ],

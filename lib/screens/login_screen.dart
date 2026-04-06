@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../constants/app_constants.dart';
+import '../controllers/app_flow_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -10,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
   bool _rememberMe = false;
+  bool _isSubmitting = false;
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
@@ -20,8 +25,26 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
-    Navigator.pushReplacementNamed(context, '/home');
+  Future<void> _login() async {
+    final email = _emailCtrl.text.trim();
+    final password = _passCtrl.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage('Enter both email and password.');
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    await context.read<AppFlowController>().login(
+          email: email,
+          password: password,
+        );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -35,36 +58,42 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              // Logo
               Center(
                 child: Image.asset(
                   'assets/logo.png',
                   height: 80,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.home_outlined, size: 80, color: AppColors.primary),
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.home_outlined,
+                    size: 80,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
-              // AppBar row
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-                    onPressed: () => Navigator.pushReplacementNamed(context, '/onboarding'),
+              const Center(
+                child: Text(
+                  'Login',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const Expanded(
-                    child: Center(
-                      child: Text('Login', style: TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              const Center(
+                child: Text(
+                  'Welcome back. Sign in to continue controlling your home.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textLight, fontSize: 14),
+                ),
+              ),
+              const SizedBox(height: 28),
               _fieldLabel('Email'),
-              _underlineField(_emailCtrl, 'email@email.com', false),
+              _underlineField(_emailCtrl, 'email@email.com', isPassword: false),
               const SizedBox(height: 20),
               _fieldLabel('Password'),
-              _underlineField(_passCtrl, 'password@123', true, isPassword: true),
+              _underlineField(_passCtrl, 'password@123', isPassword: true),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -88,24 +117,40 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 28),
-              GradientButton(text: 'Login', onPressed: _login, height: 52),
+              GradientButton(
+                text: _isSubmitting ? 'Signing In...' : 'Login',
+                onPressed: _isSubmitting ? () {} : _login,
+                height: 52,
+              ),
               const SizedBox(height: 16),
               Center(
                 child: GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/signup'),
-                  child: const Text.rich(TextSpan(
-                    text: "Don't have an account? ",
-                    style: TextStyle(color: Color(0xFF888888), fontSize: 13),
-                    children: [TextSpan(text: 'Sign Up here', style: TextStyle(color: AppColors.primary))],
-                  )),
+                  child: const Text.rich(
+                    TextSpan(
+                      text: "Don't have an account? ",
+                      style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+                      children: [
+                        TextSpan(
+                          text: 'Sign Up here',
+                          style: TextStyle(color: AppColors.primary),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
-              Row(children: const [
-                Expanded(child: Divider()),
-                Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('OR', style: TextStyle(color: Color(0xFF888888), fontSize: 13))),
-                Expanded(child: Divider()),
-              ]),
+              const Row(
+                children: [
+                  Expanded(child: Divider()),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('OR', style: TextStyle(color: Color(0xFF888888), fontSize: 13)),
+                  ),
+                  Expanded(child: Divider()),
+                ],
+              ),
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -119,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: Opacity(
                   opacity: 0.55,
-                  child: Icon(Icons.lightbulb_outline, size: 120, color: const Color(0xFFFFD600).withOpacity(0.7)),
+                  child: Icon(Icons.lightbulb_outline, size: 120, color: const Color(0xFFFFD600).withValues(alpha: 0.7)),
                 ),
               ),
             ],
@@ -130,11 +175,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _fieldLabel(String label) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(label, style: const TextStyle(color: Color(0xFF888888), fontSize: 15)),
-  );
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(label, style: const TextStyle(color: Color(0xFF888888), fontSize: 15)),
+      );
 
-  Widget _underlineField(TextEditingController ctrl, String hint, bool obscure, {bool isPassword = false}) {
+  Widget _underlineField(
+    TextEditingController ctrl,
+    String hint, {
+    required bool isPassword,
+  }) {
     return TextField(
       controller: ctrl,
       obscureText: isPassword ? _obscure : false,
@@ -146,7 +195,11 @@ class _LoginScreenState extends State<LoginScreen> {
         focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary)),
         suffixIcon: isPassword
             ? IconButton(
-                icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.grey, size: 20),
+                icon: Icon(
+                  _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  color: Colors.grey,
+                  size: 20,
+                ),
                 onPressed: () => setState(() => _obscure = !_obscure),
               )
             : null,
@@ -155,11 +208,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _socialBtn(String label, Color color) => GestureDetector(
-    onTap: () {},
-    child: Container(
-      height: 48,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
-      child: Center(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500))),
-    ),
-  );
+        onTap: () {},
+        child: Container(
+          height: 48,
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+          child: Center(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500))),
+        ),
+      );
 }
